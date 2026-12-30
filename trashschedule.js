@@ -11,7 +11,9 @@ module.exports = function (RED) {
     RED.nodes.createNode(this, config);
     const node = this;
 
-    let trashschedule = config.trashschedule;
+    let trashschedule = Array.isArray(config.trashschedule)
+      ? config.trashschedule.filter((e) => e && typeof e === 'object')
+      : [];
     const skipHour = config.skipHour;
 
     let currentDay; // current day 1 - 31
@@ -261,6 +263,7 @@ module.exports = function (RED) {
 
     // listen to node's input
     this.on('input', (msg) => {
+      setCurrentDate();
       const payload = msg.payload;
       switch (payload) {
         case 'checkTrashschedule':
@@ -289,14 +292,9 @@ module.exports = function (RED) {
       }
     }, 60000);
 
-    const setTimeInterval = setInterval(() => {
-      setCurrentDate();
-    });
-
     // listen wether node has been closed
     this.on('close', () => {
       clearInterval(dailyInterval);
-      clearInterval(setTimeInterval);
     });
   }
   RED.nodes.registerType('trashschedule', trashschedule);
